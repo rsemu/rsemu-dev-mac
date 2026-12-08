@@ -134,13 +134,13 @@
 //! [`keys::channel`] is the channel and [`keys::sink`] what a payload does —
 //! one byte per transition, in the Guide's encoding.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};
@@ -836,7 +836,7 @@ pub mod keys {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of object holds that name.
+    /// [`crate::core::Error::Config`] if another kind of object holds that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Keyboard>> {
         hosts.open(KIND, name, Keyboard::new)
     }
@@ -892,7 +892,7 @@ pub mod keys {
         }))
     }
 
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<Keyboard>().ok()?))
     }
 }

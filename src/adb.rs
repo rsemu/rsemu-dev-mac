@@ -68,13 +68,13 @@
 //! [`super::keyboard`]'s is, because every interval here is in microseconds. A
 //! board gives it a 1 MHz oscillator.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};
@@ -761,7 +761,7 @@ impl State {
             // goes straight back to idle and the *next* thing a device has to
             // say can be announced the same way. Leaving it `Between` would
             // wedge the link until the computer happened to start one.
-            self.phase = if core::mem::take(&mut self.unsolicited) != 0 {
+            self.phase = if ::core::mem::take(&mut self.unsolicited) != 0 {
                 Phase::Idle
             } else {
                 Phase::Between
@@ -1118,7 +1118,7 @@ pub mod bus {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of object holds that name.
+    /// [`crate::core::Error::Config`] if another kind of object holds that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Adb>> {
         hosts.open(KIND, name, Adb::new)
     }
@@ -1179,7 +1179,7 @@ pub mod bus {
         }))
     }
 
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<Adb>().ok()?))
     }
 }

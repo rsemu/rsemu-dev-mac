@@ -79,13 +79,13 @@
 //! [`StreamInfo::output_stage`](crate::host::audio::StreamInfo::output_stage)
 //! is empty. A corner nobody measured would be an invented measurement.
 
+use ::core::sync::atomic::{AtomicU64, Ordering};
 use alloc::boxed::Box;
 use alloc::collections::VecDeque;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicU64, Ordering};
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};
@@ -225,8 +225,8 @@ struct Shared {
     lazy: Mutex<Option<LazyHandle>>,
 }
 
-impl core::fmt::Debug for Shared {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Shared {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut s = f.debug_struct("Sound");
         s.field("ram", &self.ram_len.load(Ordering::Relaxed));
         match self.state.try_lock() {

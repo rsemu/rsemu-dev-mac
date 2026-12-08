@@ -140,7 +140,7 @@ fn a_sector_goes_onto_a_track_and_comes_off_it() {
     let tag: Vec<u8> = (0..TAG_BYTES).map(|i| 0xa0 + i as u8).collect();
     let data: Vec<u8> = (0..DATA_BYTES).map(|i| (i * 13 + 5) as u8).collect();
     let sector = Sector::new(17, true, 5, FORMAT_800K, &tag, &data);
-    let track = encode_track(core::slice::from_ref(&sector));
+    let track = encode_track(::core::slice::from_ref(&sector));
 
     let (read, bad) = decode_track(&track);
     assert!(bad.is_empty(), "the track did not read: {bad:?}");
@@ -192,7 +192,7 @@ fn the_seventh_track_bit_rides_with_the_side() {
     for track_no in [0u8, 63, 64, 79] {
         for side in [false, true] {
             let sector = Sector::new(track_no, side, 0, FORMAT_800K, &[], &[]);
-            let track = encode_track(core::slice::from_ref(&sector));
+            let track = encode_track(::core::slice::from_ref(&sector));
             let (read, bad) = decode_track(&track);
             assert!(bad.is_empty());
             assert_eq!(read[0].track, track_no, "side {side}");
@@ -212,7 +212,7 @@ fn a_damaged_sector_is_refused_rather_than_returned() {
         &[1; TAG_BYTES],
         &[0x5a; DATA_BYTES],
     );
-    let good = encode_track(core::slice::from_ref(&sector));
+    let good = encode_track(::core::slice::from_ref(&sector));
 
     // Flip one bit well inside the data field. The address field is 8 bytes
     // after a 45-octet sync run, so bit 3000 is past both of them.

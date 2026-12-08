@@ -135,12 +135,12 @@
 //! * **The 256-byte chip** of the Macintosh SE and later, and its two-byte
 //!   extended command form. A Plus has the twenty-byte part.
 
+use ::core::fmt;
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::fmt;
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{Error, Result};

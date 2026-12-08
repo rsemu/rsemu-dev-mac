@@ -80,11 +80,11 @@
 //! the video circuit. The one concession is [`Via::overlay_bit`], which exists
 //! so a test can read the pin without building a wire graph.
 
+use ::core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Result};
@@ -664,8 +664,8 @@ struct Outputs {
     cb2: Option<WireSource>,
 }
 
-impl core::fmt::Debug for Shared {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Shared {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut s = f.debug_struct("Via");
         match self.state.try_lock() {
             Some(state) => s.field("state", &*state).finish(),

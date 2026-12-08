@@ -33,6 +33,39 @@
 //! `docs/platforms/mac-classic.md` has the Macintosh Classic's, and every
 //! measurement the two boards differ by.
 
+#![cfg(feature = "dev-mac")]
+#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
+
+// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
+// moved out of the rsemu monolith and still names `crate::core::…`,
+// `crate::dev::…` and so on; these resolve those paths to the crates that
+// hold them now. Transitional: the paths can be rewritten to the direct form
+// at leisure.
+#[allow(unused_imports)]
+use rsemu_core as core;
+#[allow(unused_imports)]
+use rsemu_core::host;
+#[allow(unused_imports)]
+use rsemu_core::machine;
+#[allow(unused_imports)]
+pub(crate) mod cpu {
+    #[cfg(feature = "rsemu-cpu-m68k")]
+    pub(crate) use rsemu_cpu_m68k as m68k;
+}
+#[allow(unused_imports)]
+pub(crate) mod dev {
+    pub(crate) use crate as mac;
+    pub(crate) use rsemu_core::dev::*;
+    pub(crate) use rsemu_core::dt::fdt;
+    #[cfg(feature = "rsemu-dev-storage")]
+    pub(crate) use rsemu_dev_storage as storage;
+    #[cfg(feature = "rsemu-dev-storage")]
+    pub(crate) use rsemu_dev_storage::*;
+}
+
 pub mod adb;
 pub mod audio;
 pub mod disk;

@@ -27,7 +27,7 @@ pub static MAC_PLUS: CatalogEntry = CatalogEntry {
     summary: "a Macintosh Plus: a 7.83 MHz 68000, the ROM overlay at zero, a 6522 at $EFE1FE, \
               and 512x342 one-bit video read out of main memory",
     media: &["macrom", "floppy", "hd0"],
-    source: include_str!("../../../machines/mac-plus.machine"),
+    source: include_str!("../machines/mac-plus.machine"),
 };
 
 /// A Macintosh Classic, when this build has the board classes.
@@ -47,7 +47,7 @@ pub static MAC_CLASSIC: CatalogEntry = CatalogEntry {
     summary: "a Macintosh Classic: a 7.83 MHz 68000, a 512 KiB ROM, a SWIM that reads 1.44 MB \
               disks, ADB, and 512x342 one-bit video read out of main memory",
     media: &["macrom", "floppy"],
-    source: include_str!("../../../machines/mac-classic.machine"),
+    source: include_str!("../machines/mac-classic.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

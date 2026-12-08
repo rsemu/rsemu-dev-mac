@@ -1472,8 +1472,8 @@ impl Shared {
     }
 }
 
-impl core::fmt::Debug for Shared {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Shared {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut s = f.debug_struct("Iwm");
         match self.state.try_lock() {
             Some(state) => s.field("state", &*state).finish(),
@@ -2232,7 +2232,7 @@ impl Iwm {
     /// the flag.
     pub fn take_mfm_overrun(&self) -> bool {
         let mut state = self.shared.state.lock();
-        core::mem::take(&mut state.mfm.overrun)
+        ::core::mem::take(&mut state.mfm.overrun)
     }
 }
 

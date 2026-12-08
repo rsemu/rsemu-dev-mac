@@ -1,0 +1,153 @@
+[package]
+name          = "rsemu-dev-mac"
+version       = "0.1.0"
+edition       = "2024"
+# The floor rsemu holds to (its Cargo.toml says why); CI builds on it.
+rust-version  = "1.91"
+authors       = ["Karpeles Lab Inc."]
+license       = "MIT"
+description   = "Macintosh 128K/512K/Plus hardware and boards for the rsemu emulator"
+repository    = "https://github.com/rsemu/rsemu-dev-mac"
+homepage      = "https://github.com/rsemu/rsemu"
+readme        = "README.md"
+keywords      = ["emulator", "emulation", "no_std"]
+categories    = ["emulators", "no-std"]
+# What ships is what a dependent compiles: `src/` and the files it
+# `include_str!`s. Tests, docs, scripts and CI stay in the repository, and so
+# do the in-tree unit-test files, which only `cfg(test)` declares.
+exclude = [
+    "/.github",
+    "/docs",
+    "/scripts",
+    "/tests",
+    "/fuzz",
+    "/benches",
+    "/CLAUDE.md",
+    "/release-plz.toml",
+    "/CHANGELOG.md",
+    "/src/**/tests.rs",
+    "/src/**/tests/",
+    "/src/**/tests_*.rs",
+    "/src/**/*tests.rs",
+    "/src/**/conformance.rs",
+    "/machines/tests",
+]
+
+[dependencies]
+rsemu-core = { version = "0.1", default-features = false }
+rsemu-cpu-m68k = { version = "0.1", default-features = false, optional = true }
+rsemu-dev-storage = { version = "0.1", default-features = false, optional = true }
+
+[features]
+# `std` is a default feature, as in rsemu: `--no-default-features` is the
+# `no_std` build. A dependent names exactly the components it wants; every
+# component feature has the same name as in rsemu, and a name that belongs to
+# another rsemu crate is forwarded to it (docs/split/design.md §3).
+default = ["std", "dev-mac"]
+
+# The Macintosh board classes (src/dev/mac): the four parts a compact
+# Macintosh needs before it can draw anything. `mac.glue` is the address
+# decode -- the ROM overlay that answers at zero until the VIA's `ROMOVERLAY`
+# bit clears it, and the RAM window at $600000 that only exists while it is
+# asserted -- with main memory *repeating* through its window, because that
+# wraparound is the mechanism the ROM sizes memory by. `mac.via` is a 6522
+# with the board's A9-A12 register select: two ports every pin of which is a
+# wire, both counter/timers with the free-run and one-shot modes and the PB7
+# square wave, the shift register, and the interrupt flag/enable pair with its
+# read-to-clear and its SET/CLEAR write. `mac.video` is the video circuit,
+# which is a bus master with no registers at all: 512x342 one-bit pixels read
+# straight out of main memory at capture time, a screen buffer that hangs a
+# fixed distance below the top of RAM with `PAGE2` picking which of the two,
+# and the vertical and horizontal blanking signals that come back off the
+# beam. `mac.scc` is a Z8530 -- the register pointer, all thirty-two
+# registers, `RR0`/`RR1`/`RR2`/`RR3` and the two carrier detects a mouse's
+# quadrature arrives on -- and no serial traffic. `mac.rtc` is the clock chip:
+# a four-byte second counter, twenty bytes of battery-backed parameter RAM and
+# the one-second interrupt, on a three-wire serial interface hanging off three
+# of the VIA's port B pins. `mac.keyboard` is the keyboard at the end of the
+# coiled cable, speaking the Guide's request/response protocol on the VIA's
+# shift register: the four commands of Table 7-4, their responses, and the bit
+# timing. `mac.gcr` and `mac.disk` are the disk: Apple's 6-and-2 group-code
+# recording, the 524-byte sector, the five speed zones, and a 400K or 800K
+# image raw or in a DiskCopy 4.2 container -- which `mac.iwm` shifts past its
+# read head a bit cell at a time. `mac.mouse` is the one-button mouse, as two
+# quadrature pulse trains an axis -- X1 and Y1 on the SCC's two carrier
+# detects, X2 and Y2 on the VIA's port B, the switch on PB3 -- with the host
+# seam and the record/replay door a person moves it through.
+# `mac.sound` is the other bus master: the
+# pulse-width modulator, fed the high byte of each of 370 words in a buffer in
+# main memory, one a scan line, gated by the VIA's `SNDENB` and attenuated by
+# its three volume bits -- which is the whole of a Macintosh Plus's sound.
+# Written from Guide to the Macintosh Family
+# Hardware (2nd edition), the SY6522 and Z8530 data sheets, Apple's patent
+# 4,564,941 for the disk checksum, and black-box register traces; no Macintosh
+# emulator source was consulted and no ROM was disassembled (ROADMAP.md 1).
+# Adds no dependencies and is `no_std + alloc`.
+dev-mac = []
+
+# The `mac-classic` board (machines/mac-classic.machine plus the classes it
+# names): a Macintosh Classic (1990). The same compact-Macintosh shape as
+# `machine-mac-plus` -- a 7.8336 MHz 68000, the ROM overlay at zero, the VIA at
+# $EFE1FE, the SCC's two windows, 512x342 one-bit video out of the top of main
+# memory -- with the three differences that matter: a **512 KiB** ROM socket, a
+# **SWIM** in the disk controller's window instead of an IWM, and **ADB**
+# instead of the Plus's serial keyboard. What that gets you over
+# `machine-mac-plus` is the ability to read a **1.44 MB** high-density disk,
+# which is what a Plus's IWM and 800K mechanism physically cannot do -- so this
+# is the board that **boots Mac OS** from the system disks people actually have.
+# The `macrom` slot takes the 512 KiB ROM and `floppy` takes a 1.44 MB, 800K or
+# 400K image, raw or in a DiskCopy 4.2 container. `docs/platforms/mac-classic.md`
+# carries the ledger. Adds no dependencies.
+machine-mac-classic = ["rsemu-cpu-m68k", "rsemu-cpu-m68k/cpu-m68k", "dev-mac"]
+
+# The `ne2k-mini` board (machines/ne2k-mini.machine plus the classes it names):
+# a Z80 with 16 KiB of ROM, 48 KiB of RAM, an NE2000 at port 0x300 and its
+# interrupt pin wired to `/INT`. It models no product; it exists so an NE2000
+# has a machine a *real driver* can be run on -- `tests/ne2000_board.rs` boots
+# Z80 firmware that initialises the card, transmits a frame and takes the
+# receive interrupt in mode 1. Adds no dependencies.
+# The `mac-plus` board (machines/mac-plus.machine plus the classes it names):
+# a Macintosh Plus. A 7.8336 MHz 68000 on a big-endian 24-bit space, RAM at
+# zero behind the ROM overlay, the 128 KiB ROM socket at $400000, the VIA at
+# $EFE1FE, the SCC's two windows at $9FFFF8 and $BFFFF9, and the video circuit
+# reading a 512x342 one-bit screen out of the top of main memory, plus the
+# clock chip, the keyboard and the disk drive. The `macrom` slot takes the ROM
+# image and `floppy` takes a 400K or 800K disk -- a 1.44 MB one is refused by
+# name, because a Plus has an IWM and needs a SWIM for that; `-p ram=4M` gives
+# the fully expanded machine. The ROM chimes, sizes memory, sets its parameter
+# RAM, talks to the keyboard and draws the grey desktop; it does **not** reach
+# the insert-disk screen, and `docs/platforms/mac-plus.md` carries the ledger
+# of what has been ruled out and what is left. Adds no dependencies.
+machine-mac-plus = ["rsemu-cpu-m68k", "rsemu-cpu-m68k/cpu-m68k", "dev-mac", "rsemu-dev-storage", "rsemu-dev-storage/dev-ncr5380", "rsemu-dev-storage/dev-scsi", "rsemu-core/dev-medium"]
+
+# Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
+# every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
+std = ["rsemu-core/std", "rsemu-cpu-m68k?/std", "rsemu-dev-storage?/std"]
+
+# The optional dependency on `rsemu-cpu-m68k`, turned on by the features that need it.
+rsemu-cpu-m68k = ["dep:rsemu-cpu-m68k"]
+
+# The optional dependency on `rsemu-dev-storage`, turned on by the features that need it.
+rsemu-dev-storage = ["dep:rsemu-dev-storage"]
+
+[lints.rust]
+# Scoped `#[allow(unsafe_code)]` only in the subsystems rsemu's CLAUDE.md lists.
+unsafe_code       = "deny"
+missing_docs      = "warn"
+unreachable_pub   = "warn"
+
+[lints.clippy]
+# Guest arithmetic wraps by definition, so the intent is spelled out at every
+# site rather than inherited from the build profile.
+arithmetic_side_effects = "allow"
+
+# See rsemu's Cargo.toml: full DWARF makes the test binaries enormous.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

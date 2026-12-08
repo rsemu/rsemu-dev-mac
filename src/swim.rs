@@ -141,8 +141,8 @@ struct Ports {
     selected: Mutex<Selected>,
 }
 
-impl core::fmt::Debug for Ports {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Ports {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut s = f.debug_struct("Swim.regs");
         match self.selected.try_lock() {
             Some(sel) => s.field("selected", &*sel).finish(),

@@ -113,12 +113,12 @@
 //! memory. One decoder in front of both, switched by an atomic, has neither
 //! problem.
 
+use ::core::sync::atomic::{AtomicBool, Ordering};
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, Ordering};
 
 use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
 use crate::core::error::{BusError, Error, Result};

@@ -416,8 +416,8 @@ struct Shared {
     tally: Tally,
 }
 
-impl core::fmt::Debug for Shared {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Shared {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut s = f.debug_struct("Scc");
         match self.state.try_lock() {
             Some(state) => s.field("state", &*state).finish(),
