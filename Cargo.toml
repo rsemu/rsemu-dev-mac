@@ -38,6 +38,23 @@ rsemu-core = { version = "0.2", default-features = false }
 rsemu-cpu-m68k = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 
+[dev-dependencies]
+# `m68k_mac_boot` times the translated engines (`cpu-m68k-lift`, `jit`) and
+# runs `m68k-mini`, the 68000 crate's synthetic board, beside the Macintoshes.
+rsemu-cpu-m68k = { version = "0.2", features = ["cpu-m68k-lift", "jit", "machine-m68k-mini"] }
+# The ROM-gated tests write the frames they check as PNGs when
+# `RSEMU_MAC_FRAME_DIR` says where.
+rsemu-host = { version = "0.2", features = ["display-png"] }
+
+[[bench]]
+# A real Macintosh ROM boot on `mac-plus` or `mac-classic`, timed, with the
+# census a profile has to be divided by. Skips loudly without a ROM, which is
+# the user's own file and is never committed. `harness = false` because
+# libtest's bench harness is nightly-only and this project is stable.
+name             = "m68k_mac_boot"
+harness          = false
+required-features = ["machine-mac-plus", "machine-mac-classic"]
+
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
 # `no_std` build. A dependent names exactly the components it wants; every
