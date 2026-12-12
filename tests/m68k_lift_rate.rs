@@ -62,7 +62,9 @@
 
 // The translated engines (`cpu-m68k-lift`, `jit`) and `m68k-mini` are the
 // 68000 crate's features, which this crate's dev-dependency turns on, so
-// nothing here is gated on them.
+// nothing here is gated on them. `register` itself is this crate's
+// `dev-mac` feature, which a build without the defaults leaves out.
+#![cfg(feature = "dev-mac")]
 
 mod catalog;
 
