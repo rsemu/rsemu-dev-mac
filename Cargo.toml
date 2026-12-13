@@ -34,7 +34,7 @@ exclude = [
 ]
 
 [dependencies]
-rsemu-core = { version = "0.2.3", default-features = false }
+rsemu-core = { version = "0.2.3", default-features = false, optional = true }
 rsemu-cpu-m68k = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 
@@ -100,7 +100,7 @@ default = ["std", "dev-mac"]
 # 4,564,941 for the disk checksum, and black-box register traces; no Macintosh
 # emulator source was consulted and no ROM was disassembled (ROADMAP.md 1).
 # Adds no dependencies and is `no_std + alloc`.
-dev-mac = []
+dev-mac = ["dep:rsemu-core"]
 
 # The `mac-classic` board (machines/mac-classic.machine plus the classes it
 # names): a Macintosh Classic (1990). The same compact-Macintosh shape as
@@ -139,7 +139,7 @@ machine-mac-plus = ["rsemu-cpu-m68k", "rsemu-cpu-m68k/cpu-m68k", "dev-mac", "rse
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
-std = ["rsemu-core/std", "rsemu-cpu-m68k?/std", "rsemu-dev-storage?/std"]
+std = ["rsemu-core?/std", "rsemu-cpu-m68k?/std", "rsemu-dev-storage?/std"]
 
 # The optional dependency on `rsemu-cpu-m68k`, turned on by the features that need it.
 rsemu-cpu-m68k = ["dep:rsemu-cpu-m68k"]
