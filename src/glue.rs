@@ -120,18 +120,18 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::space::{
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::space::{
     AccessConstraints, AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef,
     UnassignedPolicy,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::{Drive, FanIn, Level, WireId, WireSink, WireSource};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::{Drive, FanIn, Level, WireId, WireSink, WireSource};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "mac.glue";
@@ -701,7 +701,7 @@ pub static GLUE_CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&GLUE_CLASS)
 }
 
@@ -710,7 +710,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Glue::new(props)?)))
 }
 

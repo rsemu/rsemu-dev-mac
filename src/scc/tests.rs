@@ -2,8 +2,8 @@
 //! chip with nothing plugged into it reports.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::string::ToString;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// Channel A is 0 and channel B is 1 throughout, which is the chip's own
 /// numbering; the *addresses* are the other way round and that is what the
@@ -15,7 +15,7 @@ fn read_at(scc: &Scc, region: &str, offset: u64) -> u8 {
     let mut byte = [0u8; 1];
     let region = Device::region(scc, region).expect("the window");
     match region.kind() {
-        crate::core::space::RegionKind::Io(ops) => {
+        rsemu_core::space::RegionKind::Io(ops) => {
             ops.read(offset, &mut byte, MemAttrs::DEFAULT)
                 .expect("a byte read is legal");
         }
@@ -158,9 +158,9 @@ fn a_carrier_transition_raises_an_external_status_interrupt() {
 #[test]
 fn the_interrupt_pin_drops_when_the_reset_command_is_written() {
     let scc = Scc::build();
-    let ids = crate::core::wire::WireIdAllocator::new();
+    let ids = rsemu_core::wire::WireIdAllocator::new();
     let id = ids.alloc();
-    let wire = crate::core::wire::Wire::builder().source(id).build_shared();
+    let wire = rsemu_core::wire::Wire::builder().source(id).build_shared();
     Device::connect(
         &scc,
         IRQ_PIN,
@@ -387,7 +387,7 @@ fn a_debug_access_changes_nothing() {
     let scc = Scc::build();
     scc.poke(A, false, 12);
     let region = Device::region(&scc, "read").expect("the read window");
-    let crate::core::space::RegionKind::Io(ops) = region.kind() else {
+    let rsemu_core::space::RegionKind::Io(ops) = region.kind() else {
         unreachable!()
     };
     let mut byte = [0u8; 1];
@@ -406,7 +406,7 @@ fn a_debug_access_changes_nothing() {
 fn only_byte_accesses_are_accepted() {
     let scc = Scc::build();
     let region = Device::region(&scc, "read").expect("the read window");
-    let crate::core::space::RegionKind::Io(ops) = region.kind() else {
+    let rsemu_core::space::RegionKind::Io(ops) = region.kind() else {
         unreachable!()
     };
     assert_eq!(
@@ -451,7 +451,7 @@ fn a_snapshot_round_trips_to_an_identical_state_hash() {
 /// The class registers and names its two windows and three pins.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
     let scc = Scc::build();

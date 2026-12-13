@@ -2,8 +2,8 @@
 //! asserted one rule at a time.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// Build a command byte the way the trace says they are built: the direction in
 /// bit 7, the address in bits 6-2, `01` below.
@@ -235,7 +235,7 @@ fn a_date_becomes_seconds_since_1904() {
 /// Properties are checked, including the hexadecimal parameter RAM.
 #[test]
 fn properties_are_checked() {
-    use crate::core::props::Value;
+    use rsemu_core::props::Value;
     let with = |k: &str, v: &str| Props::new().with(k, Value::from(v));
     assert!(Rtc::new(&Props::new()).is_ok());
     assert!(Rtc::new(&with("time", "2000-06-15T12:30:45")).is_ok());
@@ -297,7 +297,7 @@ fn a_snapshot_round_trips_to_an_identical_state_hash() {
 /// device really answers on.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert!(register(&mut registry).is_err(), "twice is an error");
 

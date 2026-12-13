@@ -82,15 +82,15 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{Drive, Level, WireSource};
-use crate::machine::Instance;
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::Instance;
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{Drive, Level, WireSource};
 
 /// The class name a machine file writes.
 pub const CLASS_NAME: &str = "mac.mouse";
@@ -122,7 +122,7 @@ pub const DEFAULT_MOUSE_PORT: &str = "mouse";
 /// a tick) come through as 118, and at 208 a second they come through as 100.
 ///
 /// So 2 400 is the fastest round number with margin, and it buys an exact
-/// [`PIXELS_PER_COUNT`](crate::host::input::mac::PIXELS_PER_COUNT) of one at
+/// [`PIXELS_PER_COUNT`](crate::input::PIXELS_PER_COUNT) of one at
 /// the cost of a pointer that crosses the 512-pixel screen in about two and a
 /// half seconds. `step-ticks` turns it down for somebody who would rather have
 /// the speed and live with the acceleration, which is after all what a real
@@ -515,10 +515,10 @@ pub mod mice {
     use alloc::sync::Arc;
     use alloc::vec::Vec;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
-    use crate::core::record::{Channel, FnSink, InputSink};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
+    use rsemu_core::record::{Channel, FnSink, InputSink};
 
     /// The kind a mouse is filed under in a build's host objects.
     pub const KIND: HostKind = HostKind::door("mac-mouse", make_sink);
@@ -527,7 +527,7 @@ pub mod mice {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if another kind of object holds that name.
+    /// [`rsemu_core::Error::Config`] if another kind of object holds that name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Mouse>> {
         hosts.open(KIND, name, Mouse::new)
     }
@@ -767,7 +767,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// If something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&CLASS)
 }
 
@@ -776,7 +776,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// If the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(MacMouse::new(props)?)))
 }
 

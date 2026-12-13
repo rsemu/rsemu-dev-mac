@@ -5,8 +5,8 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::*;
-use crate::core::device::Device;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::device::Device;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// Drive the link by hand, the way the VIA's external shift modes do.
 ///

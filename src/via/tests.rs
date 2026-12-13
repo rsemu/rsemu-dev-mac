@@ -6,9 +6,9 @@
 //! wiring rather than about the chip.
 
 use super::*;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::string::ToString;
 use alloc::vec::Vec;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// Read a register through the address space, at the offset the board's decode
 /// puts it at.
@@ -352,7 +352,7 @@ fn a_snapshot_round_trips_to_an_identical_state_hash() {
 /// device really answers on.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert!(register(&mut registry).is_err(), "twice is an error");
     let class = registry.get(CLASS_NAME).expect("registered");

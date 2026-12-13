@@ -7,10 +7,10 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::*;
-use crate::core::device::Device;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Pull, Wire, WireId};
-use crate::dev::mac::via::{self, Via};
+use crate::via::{self, Via};
+use rsemu_core::device::Device;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Pull, Wire, WireId};
 
 /// ACR for mode `111`: shift out under the external CB1 clock. What the ROM
 /// writes to send a command.

@@ -2,10 +2,10 @@
 //! known bitmap in memory turning into known pixels.
 
 use super::*;
-use crate::core::props::{Link, Value};
-use crate::core::space::{RamStore, Region};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::value::Endian;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::space::{RamStore, Region};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::value::Endian;
 
 const RAM_LEN: u64 = 0x10_0000;
 
@@ -187,7 +187,7 @@ fn properties_are_checked() {
 /// The class registers, has no registers of its own, and names its pins.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
     let (video, _ram) = wired();
@@ -209,7 +209,7 @@ fn the_class_is_registrable_and_its_schema_matches() {
 
 /// A wire source that drives nothing, for the pin-name check above.
 fn dummy_source() -> WireSource {
-    let wire = crate::core::wire::Wire::builder()
+    let wire = rsemu_core::wire::Wire::builder()
         .source(WireId::new(7))
         .build_shared();
     WireSource::new(wire, WireId::new(7))

@@ -1,9 +1,9 @@
 use super::*;
-use crate::core::props::{Link, Props, Value};
-use crate::core::space::{RamStore, Region, RegionRef};
-use crate::core::value::Endian;
-use crate::dev::mac::sound::Sound;
-use crate::dev::mac::video::DOTS_PER_LINE;
+use crate::sound::Sound;
+use crate::video::DOTS_PER_LINE;
+use rsemu_core::props::{Link, Props, Value};
+use rsemu_core::space::{RamStore, Region, RegionRef};
+use rsemu_core::value::Endian;
 
 fn circuit() -> Sound {
     let sound = Sound::new(&Props::new().with("ram", Value::Link(Link::new("dram").unwrap())))

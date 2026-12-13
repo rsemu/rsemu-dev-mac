@@ -4,8 +4,8 @@
 use super::*;
 use alloc::vec::Vec;
 
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::wire::{Pull, Wire, WireId, WireSink};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::wire::{Pull, Wire, WireId, WireSink};
 
 /// What the five output pins are doing, as a wire would tell a sink: `true`
 /// when the line is high. The button's line is pulled up and the switch pulls
@@ -217,7 +217,7 @@ fn a_snapshot_mid_motion_round_trips_and_carries_on_identically() {
 
 #[test]
 fn the_class_names_its_pins() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
     let (device, _pins) = rig();

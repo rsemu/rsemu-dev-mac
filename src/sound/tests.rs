@@ -3,11 +3,11 @@
 //! samples.
 
 use super::*;
-use crate::core::props::{Link, Value};
-use crate::core::space::{RamStore, Region};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::value::Endian;
-use crate::dev::mac::video;
+use crate::video;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::space::{RamStore, Region};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::value::Endian;
 
 const RAM_LEN: u64 = 0x10_0000;
 
@@ -219,7 +219,7 @@ fn properties_are_checked() {
 /// The class registers, has no registers of its own, and names its five pins.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
     let (sound, _ram) = wired();

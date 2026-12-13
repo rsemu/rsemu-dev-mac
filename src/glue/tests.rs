@@ -2,13 +2,13 @@
 //! and main memory repeat through the window their select decodes.
 
 use super::*;
-use crate::core::props::{Link, Value};
-use crate::core::space::{RamStore, RomStore, RomWrite};
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::core::sync::Mutex;
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Level, WireId, WireSink, WireSource};
 use alloc::vec;
+use rsemu_core::props::{Link, Value};
+use rsemu_core::space::{RamStore, RomStore, RomWrite};
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
+use rsemu_core::sync::Mutex;
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Level, WireId, WireSink, WireSource};
 
 const RAM_LEN: u64 = 0x10_0000;
 const ROM_LEN: u64 = 0x2_0000;
@@ -301,7 +301,7 @@ fn a_rom_that_cannot_repeat_evenly_is_refused() {
 /// write.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
     let glue = Glue::new(&props()).unwrap();
@@ -327,7 +327,7 @@ fn the_class_is_registrable_and_its_schema_matches() {
 
 /// A wire source that drives nothing, for the pin-name check above.
 fn dummy_source() -> WireSource {
-    let wire = crate::core::wire::Wire::builder()
+    let wire = rsemu_core::wire::Wire::builder()
         .source(WireId::new(9))
         .build_shared();
     WireSource::new(wire, WireId::new(9))
@@ -362,7 +362,7 @@ fn both_interrupt_sources_at_once_is_the_higher_level_and_never_three() {
 /// `IPL` inputs are.
 #[test]
 fn the_level_reaches_the_pins_as_its_own_bits() {
-    use crate::core::wire::{Pull, Wire};
+    use rsemu_core::wire::{Pull, Wire};
     let glue = Glue::new(&props()).unwrap();
     let seen = Arc::new(Mutex::new([false; 2]));
 

@@ -7,10 +7,10 @@ use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use super::*;
-use crate::core::device::Device;
-use crate::core::props::Value;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
-use crate::dev::mac::{gcr, mfm};
+use crate::{gcr, mfm};
+use rsemu_core::device::Device;
+use rsemu_core::props::Value;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// The soft switches are the IWM's, at the IWM's stride, and the mode register
 /// is loaded the IWM's way — which is the whole shape of the older part and
@@ -177,7 +177,7 @@ fn a_snapshot_round_trip_is_identical() {
 /// file may write, and `drives` is checked.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     let s = schema();
     assert_eq!(s.class, CLASS_NAME);
@@ -222,7 +222,7 @@ fn the_cached_density_follows_the_medium() {
     // A reset leaves the disk in the drive, so the cache has to come back with
     // it rather than be assumed.
     swim.insert(0, Disk::blank_mfm());
-    Device::reset(&swim, crate::core::device::ResetKind::Warm);
+    Device::reset(&swim, rsemu_core::device::ResetKind::Warm);
     assert!(
         swim.has_disk(0),
         "a disk is a thing in a slot, not a register"
@@ -566,7 +566,7 @@ fn a_field_the_chip_writes_reads_back_with_its_crc_clear() {
 /// The same refusal as the IWM's, and the same one readable sentence.
 #[test]
 fn a_disk_for_a_drive_that_is_not_there_is_refused_in_one_sentence() {
-    use crate::core::props::{Media, Props};
+    use rsemu_core::props::{Media, Props};
     let props = Props::new().with("drives", Value::Uint(1)).with(
         "image2",
         Value::Media(Media::new("fd1", alloc::vec![0u8; 16])),

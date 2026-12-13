@@ -1,5 +1,8 @@
 //! The compact Macintosh boards: the address decode, the VIA, the video
 //! circuit, the SCC, the disk controllers and the Apple Desktop Bus.
+
+#![cfg(feature = "dev-mac")]
+
 //!
 //! | Module | Feature | What it is |
 //! | --- | --- | --- |
@@ -33,7 +36,6 @@
 //! `docs/platforms/mac-classic.md` has the Macintosh Classic's, and every
 //! measurement the two boards differ by.
 
-#![cfg(feature = "dev-mac")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -41,33 +43,6 @@ extern crate alloc;
 
 /// Package version of this crate, for recording the build alongside a snapshot.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
-// moved out of the rsemu monolith and still names `crate::core::…`,
-// `crate::dev::…` and so on; these resolve those paths to the crates that
-// hold them now. Transitional: the paths can be rewritten to the direct form
-// at leisure.
-#[allow(unused_imports)]
-use rsemu_core as core;
-#[allow(unused_imports)]
-use rsemu_core::host;
-#[allow(unused_imports)]
-use rsemu_core::machine;
-#[allow(unused_imports)]
-pub(crate) mod cpu {
-    #[cfg(feature = "rsemu-cpu-m68k")]
-    pub(crate) use rsemu_cpu_m68k as m68k;
-}
-#[allow(unused_imports)]
-pub(crate) mod dev {
-    pub(crate) use crate as mac;
-    pub(crate) use rsemu_core::dev::*;
-    pub(crate) use rsemu_core::dt::fdt;
-    #[cfg(feature = "rsemu-dev-storage")]
-    pub(crate) use rsemu_dev_storage as storage;
-    #[cfg(feature = "rsemu-dev-storage")]
-    pub(crate) use rsemu_dev_storage::*;
-}
 
 pub mod adb;
 pub mod audio;
@@ -87,19 +62,19 @@ pub mod swim;
 pub mod via;
 pub mod video;
 
-use crate::core::error::Result;
+use rsemu_core::error::Result;
 
 pub mod machines;
 
 /// Register the Macintosh family with a
-/// [`Catalog`](crate::machine::Catalog), under the family key `dev-mac`: its
+/// [`Catalog`](rsemu_core::machine::Catalog), under the family key `dev-mac`: its
 /// classes, bindings, schemas and snapshot migrations (`docs/split/design.md`
 /// §2.1). A second call is a no-op.
 ///
 /// # Errors
 ///
 /// If another family already claimed one of the classes or migration steps.
-pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
+pub fn register(c: &mut rsemu_core::machine::Catalog) -> rsemu_core::Result<()> {
     c.versioned_family("dev-mac", crate::VERSION, |c| {
         c.add_classes(register_classes, bind, schemas())?;
         c.add_display_hook(display::HOOK);
@@ -114,9 +89,9 @@ pub fn register(c: &mut crate::machine::Catalog) -> crate::core::Result<()> {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if something already claimed
+/// [`Error::Config`](rsemu_core::Error::Config) if something already claimed
 /// one of the names.
-pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register_classes(registry: &mut rsemu_core::Registry) -> Result<()> {
     adb::register(registry)?;
     glue::register(registry)?;
     iwm::register(registry)?;
@@ -134,8 +109,8 @@ pub fn register_classes(registry: &mut crate::core::Registry) -> Result<()> {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if one is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if one is already bound.
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     adb::bind(bindings)?;
     glue::bind(bindings)?;
     iwm::bind(bindings)?;
@@ -151,7 +126,7 @@ pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
 
 /// What the validator should know about this module's classes.
 #[must_use]
-pub fn schemas() -> alloc::vec::Vec<crate::machine::validate::ClassSchema> {
+pub fn schemas() -> alloc::vec::Vec<rsemu_core::machine::validate::ClassSchema> {
     alloc::vec![
         adb::schema(),
         glue::schema(),

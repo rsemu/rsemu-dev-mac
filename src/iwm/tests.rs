@@ -2,9 +2,9 @@
 //! drive's own register file.
 
 use super::*;
-use crate::core::props::Value;
-use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
 use alloc::string::ToString;
+use rsemu_core::props::Value;
+use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
 /// Set the switch `index` names and take whatever the read returns.
 fn touch(iwm: &Iwm, index: u8) -> u8 {
@@ -303,8 +303,8 @@ fn a_snapshot_round_trips_to_an_identical_state_hash() {
 /// a half the machine file already knows.
 #[test]
 fn a_snapshot_carries_a_medium_that_has_been_written() {
-    use crate::dev::mac::disk::Disk;
-    use crate::dev::mac::gcr::{self, DATA_BYTES, Sector, TAG_BYTES};
+    use crate::disk::Disk;
+    use crate::gcr::{self, DATA_BYTES, Sector, TAG_BYTES};
 
     let image = |iwm: &Iwm| -> alloc::vec::Vec<u8> {
         let mut shape = MachineShape::new();
@@ -361,7 +361,7 @@ fn a_snapshot_carries_a_medium_that_has_been_written() {
 /// The class registers, takes one property, and names its region and pin.
 #[test]
 fn the_class_is_registrable_and_its_schema_matches() {
-    let mut registry = crate::core::Registry::new();
+    let mut registry = rsemu_core::Registry::new();
     register(&mut registry).expect("a fresh registry");
     assert_eq!(registry.get(CLASS_NAME).unwrap().version, STATE_VERSION);
 
@@ -445,8 +445,8 @@ fn read_bytes(iwm: &Iwm, cells: u64) -> alloc::vec::Vec<u8> {
 /// through the chip, rather than either against itself.
 #[test]
 fn a_disk_in_the_drive_shifts_its_sectors_out_of_the_data_register() {
-    use crate::dev::mac::disk::Disk;
-    use crate::dev::mac::gcr::{self, DATA_BYTES, TAG_BYTES};
+    use crate::disk::Disk;
+    use crate::gcr::{self, DATA_BYTES, TAG_BYTES};
 
     // A disk whose every block says which block it is.
     let mut image = alloc::vec![0u8; 1600 * DATA_BYTES];
@@ -498,7 +498,7 @@ fn a_disk_in_the_drive_shifts_its_sectors_out_of_the_data_register() {
 /// A drive with the motor off delivers nothing, however long it is left.
 #[test]
 fn a_stopped_motor_shifts_nothing_past_the_head() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let iwm = Iwm::with_drives([true, false]);
     iwm.insert(0, Disk::blank(2));
     touch(&iwm, 12);
@@ -511,7 +511,7 @@ fn a_stopped_motor_shifts_nothing_past_the_head() {
 /// The tachometer turns once the motor does, sixty pulses a revolution.
 #[test]
 fn the_tachometer_turns_with_the_motor() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let iwm = Iwm::with_drives([true, false]);
     iwm.insert(0, Disk::blank(2));
     spin_up(&iwm, 0, false);
@@ -547,8 +547,8 @@ fn the_tachometer_turns_with_the_motor() {
 /// as walking it one cell at a time, and this asserts exactly that.
 #[test]
 fn the_next_byte_is_named_as_an_event_and_lands_on_the_cell_it_names() {
-    use crate::core::device::Device;
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
+    use rsemu_core::device::Device;
     let iwm = Iwm::with_drives([true, false]);
     iwm.insert(0, Disk::blank(2));
 
@@ -597,7 +597,7 @@ fn the_next_byte_is_named_as_an_event_and_lands_on_the_cell_it_names() {
 /// polls on — and a debug read does not take it.
 #[test]
 fn reading_the_data_register_takes_the_byte_and_a_debug_read_does_not() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let iwm = Iwm::with_drives([true, false]);
     iwm.insert(0, Disk::blank(2));
     spin_up(&iwm, 0, false);
@@ -622,7 +622,7 @@ fn reading_the_data_register_takes_the_byte_and_a_debug_read_does_not() {
 /// A disk that is not there, and one whose second head has nothing on it.
 #[test]
 fn an_empty_drive_and_a_single_sided_disk_deliver_nothing() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let iwm = Iwm::with_drives([true, false]);
     spin_up(&iwm, 0, false);
     iwm.advance_to(iwm.ticks() + 100_000);
@@ -677,8 +677,8 @@ fn stop_writing(iwm: &Iwm) {
 /// and a whole formatted cylinder coming back out of the image afterwards.
 #[test]
 fn a_cylinder_the_head_writes_is_a_cylinder_the_image_gets_back() {
-    use crate::dev::mac::disk::Disk;
-    use crate::dev::mac::gcr::{self, DATA_BYTES, Sector, TAG_BYTES};
+    use crate::disk::Disk;
+    use crate::gcr::{self, DATA_BYTES, Sector, TAG_BYTES};
 
     let iwm = Iwm::with_drives([true, false]);
     // A blank disk: formatted, and every block zero.
@@ -739,7 +739,7 @@ fn a_cylinder_the_head_writes_is_a_cylinder_the_image_gets_back() {
 /// reached a boundary with nothing to lay down.
 #[test]
 fn the_write_handshake_reports_room_and_underrun() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let iwm = Iwm::with_drives([true, false]);
     iwm.insert(0, Disk::blank(2));
     spin_up(&iwm, 0, false);
@@ -801,7 +801,7 @@ fn the_write_handshake_reports_room_and_underrun() {
 /// chip shifts, the handshake answers, and the image keeps what it had.
 #[test]
 fn a_write_protected_disk_keeps_its_bytes() {
-    use crate::dev::mac::disk::Disk;
+    use crate::disk::Disk;
     let mut disk = Disk::blank(2);
     disk.set_write_protected(true);
     let iwm = Iwm::with_drives([true, false]);
@@ -825,7 +825,7 @@ fn a_write_protected_disk_keeps_its_bytes() {
 /// backslash, and with it twenty-two spaces in the middle.)
 #[test]
 fn a_disk_for_a_drive_that_is_not_there_is_refused_in_one_sentence() {
-    use crate::core::props::Media;
+    use rsemu_core::props::Media;
     let props = Props::new().with("drives", Value::Uint(1)).with(
         "image2",
         Value::Media(Media::new("fd1", alloc::vec![0u8; 16])),

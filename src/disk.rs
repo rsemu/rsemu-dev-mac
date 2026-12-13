@@ -60,7 +60,7 @@ use alloc::vec::Vec;
 
 use super::gcr::{self, DATA_BYTES, MAX_TRACK, Sector, TAG_BYTES, TRACKS, Track};
 use super::mfm;
-use crate::core::error::{Error, Result};
+use rsemu_core::error::{Error, Result};
 
 /// How the bits on a disk are written, which decides which controller can read
 /// it and how fast the spindle turns.

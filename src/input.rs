@@ -9,7 +9,7 @@
 //! the event was recorded when the frontend posted it, so posting again on the
 //! device's channel would record it twice. `input::amiga` set the shape.
 //!
-//! [`MouseSink`]: crate::host::input::MouseSink
+//! [`MouseSink`]: https://github.com/rsemu/rsemu-dev-usb/blob/master/src/hid/pointer.rs
 //!
 //! There is no keyboard half here, on either seam. `mac.keyboard` takes the
 //! *Guide*'s own transition codes and `mac.adb` takes ADB key codes, and
@@ -23,9 +23,9 @@
 use alloc::sync::Arc;
 
 #[cfg(feature = "dev-mac")]
-use crate::core::sync::Mutex;
+use rsemu_core::host::input::{InputEvent, InputSink};
 #[cfg(feature = "dev-mac")]
-use crate::host::input::{InputEvent, InputSink};
+use rsemu_core::sync::Mutex;
 
 /// Framebuffer pixels per mouse count.
 ///
@@ -38,7 +38,7 @@ use crate::host::input::{InputEvent, InputSink};
 /// from x = 15 to x = 54 (`tests/mac_plus.rs`).
 ///
 /// Two caveats, both measured and both in
-/// [`DEFAULT_STEP_TICKS`](crate::dev::mac::mouse::DEFAULT_STEP_TICKS):
+/// [`DEFAULT_STEP_TICKS`](crate::mouse::DEFAULT_STEP_TICKS):
 ///
 /// * It holds **only below the ROM's own scaling threshold**. A delta of six or
 ///   more counts in one 60.15 Hz tick is doubled, and the device's default step
@@ -63,7 +63,7 @@ pub const PIXELS_PER_COUNT: i64 = 1;
 
 /// An [`InputSink`] that moves a `mac.mouse`.
 ///
-/// Converts as [`MouseSink`](crate::host::input::MouseSink) does — keeps the last position
+/// Converts as [`MouseSink`](https://github.com/rsemu/rsemu-dev-usb/blob/master/src/hid/pointer.rs) does — keeps the last position
 /// and sends the difference, the first event only establishing where the
 /// pointer is — and carries the part of a delta smaller than one count so slow
 /// movement is not lost.
@@ -74,7 +74,7 @@ pub const PIXELS_PER_COUNT: i64 = 1;
 #[cfg(feature = "dev-mac")]
 #[derive(Debug)]
 pub struct MacMouseSink {
-    mouse: Arc<crate::dev::mac::mouse::Mouse>,
+    mouse: Arc<crate::mouse::Mouse>,
     /// Where the pointer was last reported, in framebuffer pixels, and the
     /// button then held.
     at: Mutex<Option<(i64, i64, u8)>>,
@@ -84,7 +84,7 @@ pub struct MacMouseSink {
 impl MacMouseSink {
     /// Move `mouse`.
     #[must_use]
-    pub fn new(mouse: Arc<crate::dev::mac::mouse::Mouse>) -> MacMouseSink {
+    pub fn new(mouse: Arc<crate::mouse::Mouse>) -> MacMouseSink {
         MacMouseSink {
             mouse,
             at: Mutex::new(None),
@@ -93,8 +93,8 @@ impl MacMouseSink {
 
     /// Move the first Macintosh mouse this build opened, if it has one.
     #[must_use]
-    pub fn open(hosts: &crate::core::hosts::HostObjects) -> Option<MacMouseSink> {
-        use crate::dev::mac::mouse::mice;
+    pub fn open(hosts: &rsemu_core::hosts::HostObjects) -> Option<MacMouseSink> {
+        use crate::mouse::mice;
         let name = mice::names(hosts).into_iter().next()?;
         let mouse = mice::get(hosts, &name).ok().flatten()?;
         Some(MacMouseSink::new(mouse))
@@ -104,7 +104,7 @@ impl MacMouseSink {
 #[cfg(feature = "dev-mac")]
 impl InputSink for MacMouseSink {
     fn deliver(&self, event: InputEvent) {
-        use crate::dev::mac::mouse::BUTTON;
+        use crate::mouse::BUTTON;
         let InputEvent::Pointer { x, y, buttons } = event else {
             return;
         };
@@ -141,7 +141,7 @@ impl InputSink for MacMouseSink {
 /// Desktop Bus mouse's register 0 packs a seven-bit signed delta an axis, so
 /// the wire would take sixty-three; but the Macintosh's own cursor task
 /// *doubles* a movement of six or more counts in one 60.15 Hz tick
-/// ([`crate::dev::mac::mouse::DEFAULT_STEP_TICKS`] has the table, measured on a
+/// ([`crate::mouse::DEFAULT_STEP_TICKS`] has the table, measured on a
 /// Plus, and a Classic's ROM scales the same way), and a guest that accelerates
 /// cannot be pointed at anything by a host whose cursor is absolute: the
 /// pointer runs ahead, pins at an edge, and the two never agree again.
@@ -167,7 +167,7 @@ pub const MAX_COUNTS: i64 = 4;
 #[cfg(feature = "dev-mac")]
 #[derive(Debug)]
 pub struct MacAdbSink {
-    adb: Arc<crate::dev::mac::adb::Adb>,
+    adb: Arc<crate::adb::Adb>,
     /// Where the pointer has been told to go, and the button then held.
     at: Mutex<Option<(i64, i64, u8)>>,
 }
@@ -176,7 +176,7 @@ pub struct MacAdbSink {
 impl MacAdbSink {
     /// Move the mouse on `adb`.
     #[must_use]
-    pub fn new(adb: Arc<crate::dev::mac::adb::Adb>) -> MacAdbSink {
+    pub fn new(adb: Arc<crate::adb::Adb>) -> MacAdbSink {
         MacAdbSink {
             adb,
             at: Mutex::new(None),
@@ -204,8 +204,8 @@ impl MacAdbSink {
     /// Move the mouse on the first Apple Desktop Bus this build opened, if it
     /// has one.
     #[must_use]
-    pub fn open(hosts: &crate::core::hosts::HostObjects) -> Option<MacAdbSink> {
-        use crate::dev::mac::adb::bus;
+    pub fn open(hosts: &rsemu_core::hosts::HostObjects) -> Option<MacAdbSink> {
+        use crate::adb::bus;
         let name = bus::names(hosts).into_iter().next()?;
         let adb = bus::get(hosts, &name).ok().flatten()?;
         Some(MacAdbSink::new(adb))
@@ -250,28 +250,29 @@ impl InputSink for MacAdbSink {
     }
 }
 
-/// The [`InputHook`](crate::host::input::InputHook) for a Macintosh's mouse: how a
+/// The [`InputHook`](rsemu_core::host::input::InputHook) for a Macintosh's mouse: how a
 /// frontend finds this sink without naming the family.
 #[cfg(feature = "dev-mac")]
-pub const MOUSE_HOOK: crate::host::input::InputHook = crate::host::input::InputHook::new(
+pub const MOUSE_HOOK: rsemu_core::host::input::InputHook = rsemu_core::host::input::InputHook::new(
     "mac.mouse",
-    crate::host::input::InputHook::PERIPHERAL,
+    rsemu_core::host::input::InputHook::PERIPHERAL,
     open_mouse_hook,
 );
 
 /// [`MOUSE_HOOK`]'s `open`.
 #[cfg(feature = "dev-mac")]
 fn open_mouse_hook(
-    hosts: &crate::core::hosts::HostObjects,
-) -> Option<alloc::sync::Arc<dyn crate::host::input::InputSink>> {
-    MacMouseSink::open(hosts)
-        .map(|s| alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn crate::host::input::InputSink>)
+    hosts: &rsemu_core::hosts::HostObjects,
+) -> Option<alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>> {
+    MacMouseSink::open(hosts).map(|s| {
+        alloc::sync::Arc::new(s) as alloc::sync::Arc<dyn rsemu_core::host::input::InputSink>
+    })
 }
 
 #[cfg(all(test, feature = "dev-mac"))]
 mod tests {
     use super::*;
-    use crate::dev::mac::mouse::{BUTTON, Mouse};
+    use crate::mouse::{BUTTON, Mouse};
 
     /// The first event only says where the host's cursor is; the second is the
     /// first motion the guest sees. Otherwise a session would begin by throwing

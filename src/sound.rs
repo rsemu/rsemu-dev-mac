@@ -33,7 +33,7 @@
 //! ```
 //!
 //! which is not a whole number of hertz, and is exactly what
-//! [`StreamInfo`](crate::host::audio::StreamInfo)'s rational is for. **One tick
+//! [`StreamInfo`](rsemu_core::host::audio::StreamInfo)'s rational is for. **One tick
 //! of this device's clock is one sample**: `machines/mac-plus.machine` gives it
 //! `clk / 704`, so the ratio is an exact division inside the board's one
 //! oscillator tree rather than a rate written out in hertz and rounded
@@ -76,7 +76,7 @@
 //!
 //! The reconstruction filter between the modulator and the speaker is on the
 //! board and the Guide gives no corner frequency for it, so
-//! [`StreamInfo::output_stage`](crate::host::audio::StreamInfo::output_stage)
+//! [`StreamInfo::output_stage`](rsemu_core::host::audio::StreamInfo::output_stage)
 //! is empty. A corner nobody measured would be an invented measurement.
 
 use ::core::sync::atomic::{AtomicU64, Ordering};
@@ -87,16 +87,16 @@ use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::space::{AddressSpace, MemAttrs, RegionRef, RequesterId, UnassignedPolicy};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::{FanIn, Level, Resolve, WireId, WireSink};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::device::{Device, DeviceClass, PropertySpec, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::space::{AddressSpace, MemAttrs, RegionRef, RequesterId, UnassignedPolicy};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::{FanIn, Level, Resolve, WireId, WireSink};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "mac.sound";
@@ -632,7 +632,7 @@ pub static SOUND_CLASS: DeviceClass = DeviceClass {
 /// # Errors
 ///
 /// [`Error::Config`] if something already claimed the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&SOUND_CLASS)
 }
 
@@ -641,7 +641,7 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 /// # Errors
 ///
 /// [`Error::Config`] if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Sound::new(props)?)))
 }
 

@@ -11,7 +11,7 @@
 //!
 //! **One sample per scan line**, and a Macintosh Plus's scan line is 704 dot
 //! clocks of its 15.6672 MHz crystal
-//! ([`dev::mac::video`](crate::dev::mac::video)):
+//! ([`dev::mac::video`](crate::video)):
 //!
 //! ```text
 //!   15 667 200 / 704 = 244 800 / 11 = 22 254.5454… Hz
@@ -34,12 +34,12 @@
 //!
 //! [`StreamInfo::output_stage`] is empty. The reconstruction filter between the
 //! modulator and the speaker is on the board and the *Guide to the Macintosh
-//! Family Hardware* gives no corner frequency for it; [`gb`](crate::dev::gb::audio) set the
+//! Family Hardware* gives no corner frequency for it; [`gb`](https://github.com/rsemu/rsemu-dev-gb/blob/master/src/audio.rs) set the
 //! precedent that a corner nobody measured would be an invented measurement.
 //!
 //! # Getting hold of the circuit
 //!
-//! Exactly as [`audio::amiga::capture`](crate::dev::amiga::audio::capture) gets hold of a
+//! Exactly as [`audio::amiga::capture`](https://github.com/rsemu/rsemu-dev-amiga/blob/master/src/amiga/audio.rs) gets hold of a
 //! Paula, and for the same reason: `machine::build` hands back
 //! `Arc<dyn Device>` and `Device` keeps `Any` out of its supertrait chain on
 //! purpose, so the host takes its handle at the one moment the concrete type
@@ -48,8 +48,8 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::dev::mac::sound::Speaker;
-use crate::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
+use crate::sound::Speaker;
+use rsemu_core::host::audio::{AudioSource, SampleFormat, StreamInfo, gcd};
 
 /// A Macintosh Plus's dot clock, in hertz: the board's one crystal.
 pub const DOT_CLOCK: u64 = 15_667_200;
@@ -115,10 +115,10 @@ impl AudioSource for MacAudio {
 /// machine. See the module docs: a seam, not a design.
 pub mod capture {
     use super::{Arc, MacAudio};
-    use crate::core::error::Result;
-    use crate::core::hosts::{Captured, HostKind, HostObjects};
-    use crate::dev::mac::sound::{CLASS_NAME, Sound, Speaker};
-    use crate::machine::{BuildOptions, Machine};
+    use crate::sound::{CLASS_NAME, Sound, Speaker};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{Captured, HostKind, HostObjects};
+    use rsemu_core::machine::{BuildOptions, Machine};
 
     /// Replace `mac.sound`'s constructor in `options` with one that keeps a
     /// handle and switches recording on.
@@ -137,7 +137,7 @@ pub mod capture {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if something else has already claimed this
+    /// [`rsemu_core::Error::Config`] if something else has already claimed this
     /// build's capture table.
     pub fn install(options: &mut BuildOptions) -> Result<()> {
         let seen: Arc<Captured<Speaker>> =
@@ -190,19 +190,19 @@ pub mod capture {
     }
 }
 
-/// This adapter's [`AudioHook`](crate::host::audio::AudioHook): how a
+/// This adapter's [`AudioHook`](rsemu_core::host::audio::AudioHook): how a
 /// frontend finds the sound circuit's output without naming the family.
-pub const HOOK: crate::host::audio::AudioHook =
-    crate::host::audio::AudioHook::new("mac.sound", install_hook, take_hook);
+pub const HOOK: rsemu_core::host::audio::AudioHook =
+    rsemu_core::host::audio::AudioHook::new("mac.sound", install_hook, take_hook);
 
 /// [`HOOK`]'s `install`: only when somebody is listening. The interception's
 /// one effect on the machine is to switch the chip's `record` flag on, which
 /// the shipped machine files leave off, and a ring nobody drains is work for
 /// nothing. Nothing guest-visible either way.
 fn install_hook(
-    options: &mut crate::machine::BuildOptions,
-    request: &crate::host::audio::AudioRequest,
-) -> crate::core::error::Result<()> {
+    options: &mut rsemu_core::machine::BuildOptions,
+    request: &rsemu_core::host::audio::AudioRequest,
+) -> rsemu_core::error::Result<()> {
     if request.listening {
         capture::install(options)
     } else {
@@ -212,11 +212,11 @@ fn install_hook(
 
 /// [`HOOK`]'s `take`: the adapter, boxed.
 fn take_hook(
-    hosts: &crate::core::hosts::HostObjects,
-    machine: &crate::machine::Machine,
-) -> Option<alloc::boxed::Box<dyn crate::host::audio::AudioSource>> {
+    hosts: &rsemu_core::hosts::HostObjects,
+    machine: &rsemu_core::machine::Machine,
+) -> Option<alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>> {
     capture::take(hosts, machine).map(|s| {
-        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn crate::host::audio::AudioSource>
+        alloc::boxed::Box::new(s) as alloc::boxed::Box<dyn rsemu_core::host::audio::AudioSource>
     })
 }
 

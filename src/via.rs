@@ -86,16 +86,16 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{Device, DeviceClass, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{BusError, Result};
-use crate::core::props::Props;
-use crate::core::sched::{AccessKind, LazyHandle};
-use crate::core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::value::{Endian, Width};
-use crate::core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
-use crate::machine::realize::Instance;
+use rsemu_core::device::{Device, DeviceClass, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{BusError, Result};
+use rsemu_core::machine::realize::Instance;
+use rsemu_core::props::Props;
+use rsemu_core::sched::{AccessKind, LazyHandle};
+use rsemu_core::space::{AccessConstraints, MemAttrs, MemOps, MemResult, Region, RegionRef};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::value::{Endian, Width};
+use rsemu_core::wire::{Drive, FanIn, Level, Resolve, WireId, WireSink, WireSource};
 
 /// The class name a machine description writes.
 pub const CLASS_NAME: &str = "mac.via";
@@ -1111,7 +1111,7 @@ impl Via {
     ///
     /// # Errors
     ///
-    /// [`Error::Property`](crate::core::Error::Property) if a property this
+    /// [`Error::Property`](rsemu_core::Error::Property) if a property this
     /// class does not know was given.
     pub fn new(props: &Props) -> Result<Via> {
         props.reader().finish()?;
@@ -1209,7 +1209,7 @@ impl Via {
     ///
     /// # Errors
     ///
-    /// [`Error::Config`](crate::core::Error::Config) if the chip drives no such
+    /// [`Error::Config`](rsemu_core::Error::Config) if the chip drives no such
     /// pin.
     pub fn connect_pin(&self, port: &str, source: WireSource) -> Result<()> {
         {
@@ -1222,7 +1222,7 @@ impl Via {
                     Some((LINE_PA, n)) => out.pa[n as usize] = Some(source),
                     Some((LINE_PB, n)) => out.pb[n as usize] = Some(source),
                     _ => {
-                        return Err(crate::core::error::Error::Config {
+                        return Err(rsemu_core::error::Error::Config {
                             at: String::from(port),
                             message: String::from(
                                 "a 6522 drives `irq`, `ca2`, `cb2` and `pa0`…`pb7`",
@@ -1424,9 +1424,9 @@ pub static VIA_CLASS: DeviceClass = DeviceClass {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if something already claimed
+/// [`Error::Config`](rsemu_core::Error::Config) if something already claimed
 /// the name.
-pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
+pub fn register(registry: &mut rsemu_core::Registry) -> Result<()> {
     registry.add(&VIA_CLASS)
 }
 
@@ -1434,15 +1434,15 @@ pub fn register(registry: &mut crate::core::Registry) -> Result<()> {
 ///
 /// # Errors
 ///
-/// [`Error::Config`](crate::core::Error::Config) if the class is already bound.
-pub fn bind(bindings: &mut crate::machine::Bindings) -> Result<()> {
+/// [`Error::Config`](rsemu_core::Error::Config) if the class is already bound.
+pub fn bind(bindings: &mut rsemu_core::machine::Bindings) -> Result<()> {
     bindings.bind(CLASS_NAME, |props| Ok(Arc::new(Via::new(props)?)))
 }
 
 /// What the validator should know about `mac.via`.
 #[must_use]
-pub fn schema() -> crate::machine::validate::ClassSchema {
-    use crate::machine::validate::{ClassSchema, PortDir};
+pub fn schema() -> rsemu_core::machine::validate::ClassSchema {
+    use rsemu_core::machine::validate::{ClassSchema, PortDir};
     let mut schema = ClassSchema::new(CLASS_NAME)
         .region("")
         .region("regs")
